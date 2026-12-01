@@ -18,6 +18,18 @@ to try five synthetic scenarios, edit the JSON and export a report. Evaluation
 runs in your browser. See the [lab documentation](https://github.com/Yusyer174/Nexus-Agent-Evaluation/blob/main/docs/lab/README.md) for local
 build instructions and Python parity checks. For additional offline synthetic scenarios and scope counterexamples, see the [declaration lab](https://github.com/Yusyer174/Nexus-Agent-Evaluation/blob/main/docs/DECLARATION_LAB.md).
 
+## Community reproduction experiment
+
+Try [experiment #41](https://github.com/Yusyer174/Nexus-Agent-Evaluation/issues/41) from a full Git clone (Python 3.10+ and Git):
+
+```bash
+git clone https://github.com/Yusyer174/Nexus-Agent-Evaluation.git
+cd Nexus-Agent-Evaluation
+python examples/community_trial.py
+```
+
+The script verifies three pinned Git blobs and executes six synthetic CLI comparisons in temporary storage. It needs no model, API keys or private data. Share observed results, including discrepancies, in #41 if you wish. Maintainer and CI runs are reference checks, not independent participant results.
+
 ## See the result
 
 Clone the repository and run the included synthetic cases:
