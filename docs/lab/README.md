@@ -46,9 +46,11 @@ At integration, the reference evaluator blob
 matched that revision. Parity now runs against the source and fixtures in the
 checkout. See the [input contract](../INTEGRATION.md) for the evaluator rules.
 
-- The browser accepts standard JSON. Python parser extensions such as `NaN`
-  and `Infinity` are outside the browser input format. Syntax errors use
-  browser-specific diagnostics. Both implementations reject duplicate keys.
+- The browser and Python CLI reject non-standard JSON constants (`NaN`,
+  `Infinity`, `-Infinity`) and duplicate keys. Syntax-error diagnostics can
+  differ by parser. Unknown case fields are invalid in both engines; additional
+  prediction properties do not change scoring. See the migration guidance in
+  the integration contract.
 - Input is capped at 100,000 UTF-16 code units per editor, depth 64 with root
   depth zero, and 200 cases. The UI accepts a percentage and the report records
   the equivalent fraction. Displayed percentages may be rounded.
