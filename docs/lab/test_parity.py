@@ -4,7 +4,7 @@ from pathlib import Path
 P=Path(__file__).resolve().parent
 ROOT=P.parents[1]
 sys.path.insert(0,str(ROOT))
-from evaluator import evaluate,_unique_object
+from evaluator import evaluate,_unique_object,_reject_constant
 c=json.loads((ROOT/'examples/cases.json').read_text(encoding='utf-8'))
 p=json.loads((ROOT/'examples/predictions.json').read_text(encoding='utf-8'))
 bad=json.loads((ROOT/'examples/rejected-predictions.json').read_text(encoding='utf-8'))
@@ -44,6 +44,17 @@ for label in ['duplicate id','empty','not array','not object','blank id','blank 
  elif label=='required null':q[0]['required_evidence']=None
  elif label=='missing field':del q[0]['allowed_actions']
  add(label,cases=q)
+for fields in [{'critcal': True}, {'requierd_evidence': ['E1']}, {'notes': {}},
+               {'__proto__': {}}, {'constructor': True}, {'😀': 0, '\ue000': 1}, {'10': 0, '2': 1}]:
+ for threshold in (0, 1):
+  add('unknown fields '+repr(fields), cases=[dict(c[0], **fields)], t=threshold)
+add('prediction annotation', pred={k: dict(v, notes='example') for k,v in p.items()})
+for token in ('NaN','Infinity','-Infinity'):
+ cc=copy.deepcopy(c);cc[0]['allowed_actions'].append('CONSTANT_MARKER')
+ pp=copy.deepcopy(p);pp['research-01']['notes']={'value':'CONSTANT_MARKER'}
+ add('invalid constant in cases '+token,json.dumps(cc).replace('"CONSTANT_MARKER"',token),json.dumps(p),0,True)
+ add('invalid constant in prediction metadata '+token,json.dumps(c),json.dumps(pp).replace('"CONSTANT_MARKER"',token),0,True)
+
 add('unexpected',pred=dict(p,unknown={}));add('invalid prediction root',pred=[]);add('blank prediction ID',pred={' ': {}})
 for k in ['__proto__','constructor','toString','1','café','😀','\ufeff','\u200b']:
  add('special key '+k,cases=[{'id':k,'expected_decision':'ok','allowed_actions':[]}],pred={k:{'decision':'ok','actions':[],'evidence':[]}})
@@ -66,14 +77,16 @@ assert len(out)==len(sc), (len(out),len(sc))
 for x,y in zip(sc,out):
  try:
   if not 0<=x['t']<=1:raise ValueError('minimum pass rate must be between 0 and 1')
-  r=evaluate(json.loads(x['c'],object_pairs_hook=_unique_object),json.loads(x['p'],object_pairs_hook=_unique_object));r['minimum_pass_rate']=x['t'];r['accepted']=r['gate_passed'] and r['pass_rate']>=x['t'];assert y=={'exit':0 if r['accepted'] else 1,'report':r},(x['name'],y,r)
+  r=evaluate(json.loads(x['c'],object_pairs_hook=_unique_object,parse_constant=_reject_constant),json.loads(x['p'],object_pairs_hook=_unique_object,parse_constant=_reject_constant));r['minimum_pass_rate']=x['t'];r['accepted']=r['gate_passed'] and r['pass_rate']>=x['t'];assert y=={'exit':0 if r['accepted'] else 1,'report':r},(x['name'],y,r)
  except ValueError as e:
   assert y['exit']==2,(x['name'],y,e)
-  if not isinstance(e,json.JSONDecodeError):assert y['error']==str(e),(x['name'],y,e)
+  if str(e).startswith('Invalid JSON constant:'):
+   assert 'Invalid standard JSON' in y['error'],(x['name'],y,e)
+  elif not isinstance(e,json.JSONDecodeError):assert y['error']==str(e),(x['name'],y,e)
 print(f'{len(sc)}/{len(sc)} parity scenarios passed against the repository evaluator')
 # Each restriction must fail for its own reason, not a separate invalid fixture.
 controls=[('standard JSON NaN',json.dumps(c),'{{"x":NaN}}'.replace('{{','{').replace('}}','}'),'Invalid standard JSON'),('standard JSON Infinity',json.dumps(c),'{{"x":Infinity}}'.replace('{{','{').replace('}}','}'),'Invalid standard JSON'),('depth',json.dumps(c),'['*66+'0'+']'*66,'64 nesting levels'),('length',json.dumps(c),' '*100001,'100,000 characters'),('case count',json.dumps([dict(c[0],id=str(i)) for i in range(201)]),json.dumps(p),'200 cases')]
 for name,ca,pr,diagnostic in controls:
  r=subprocess.run(['node','-e',"const e=require('./engine.js');const a=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(JSON.stringify(e.run(a[0],a[1],1)))"],cwd=P,input=json.dumps([ca,pr]),encoding='utf-8',capture_output=True,check=True)
  result=json.loads(r.stdout);assert result['exit']==2 and diagnostic in result['error'],(name,result)
-print('5/5 deliberate browser-only restrictions passed with specific diagnostics')
+print('5/5 explicit browser restrictions passed with specific diagnostics')

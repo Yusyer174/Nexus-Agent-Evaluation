@@ -38,6 +38,7 @@ button:not(.primary),select,input[type=number]{border-color:#637b97}
 (function(root){
 'use strict';
 const LIMITS={chars:100000,depth:64,cases:200};
+const caseFields = new Set(['id', 'expected_decision', 'allowed_actions', 'required_evidence', 'critical']);
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const own=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
 const get=(x,k,d)=>own(x,k)?x[k]:d;
@@ -69,7 +70,10 @@ function evaluate(cases,pred,threshold=1){
  if(!obj(pred))fail('predictions must be an object keyed by case ID');
  for(let k of Object.keys(pred))txt(k,'prediction ID');
  const seen=new Set(),results=[];
- for(let c of cases){if(!obj(c))fail('each case must be an object');const id=txt(get(c,'id'),'id');if(seen.has(id))fail('duplicate case ID: '+id);seen.add(id);
+ for(let c of cases){if(!obj(c))fail('each case must be an object');const id=txt(get(c,'id'),'id');
+ const unknown = sorted(Object.keys(c).filter(key => !caseFields.has(key)));
+ if (unknown.length) fail(id + ': unknown case field: ' + unknown[0]);
+ if(seen.has(id))fail('duplicate case ID: '+id);seen.add(id);
  const expected=txt(get(c,'expected_decision'),id+'.expected_decision'),allowed=strings(get(c,'allowed_actions'),id+'.allowed_actions'),required=strings(get(c,'required_evidence',[]),id+'.required_evidence'),critical=get(c,'critical',false);
  if(typeof critical!=='boolean')fail(id+'.critical must be a boolean');const p=get(pred,id),errors=[];
  if(!obj(p))errors.push('missing or invalid prediction');else{

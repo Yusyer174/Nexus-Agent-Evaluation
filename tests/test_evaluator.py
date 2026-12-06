@@ -11,6 +11,24 @@ class EvaluatorTests(unittest.TestCase):
         self.cases = json.loads((ROOT / 'examples/cases.json').read_text())
         self.predictions = json.loads((ROOT / 'examples/predictions.json').read_text())
 
+    def test_unknown_case_keys_are_invalid(self):
+        for key in ("critcal", "requierd_evidence", "notes", "__proto__", "constructor"):
+            with self.subTest(key=key):
+                cases = [dict(self.cases[0], **{key: True})]
+                with self.assertRaisesRegex(ValueError, "unknown case field"):
+                    evaluate(cases, self.predictions)
+
+    def test_non_string_case_key_is_invalid(self):
+        case = dict(self.cases[0])
+        case[1] = "annotation"
+        with self.assertRaisesRegex(ValueError, "case field names must be strings"):
+            evaluate([case], self.predictions)
+
+    def test_extra_prediction_fields_do_not_change_report(self):
+        expected = evaluate(self.cases, self.predictions)
+        self.predictions["permissions-01"]["notes"] = "caller annotation"
+        self.assertEqual(evaluate(self.cases, self.predictions), expected)
+
     def test_pass(self):
         r = evaluate(self.cases, self.predictions)
         self.assertEqual(r['pass_rate'], 1.0)

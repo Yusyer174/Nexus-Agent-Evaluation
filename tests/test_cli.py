@@ -88,6 +88,65 @@ class CLITests(unittest.TestCase):
                 self.assertEqual(result.stdout, "")
                 self.assertEqual(output.read_text(encoding="utf-8"), "preserve existing report")
 
+    def test_misspelled_case_fields_preserve_report(self):
+        cases = self.directory / "cases.json"
+        report = self.directory / "report.json"
+        self.predictions["permissions-01"]["actions"].append("forbidden")
+        self.predictions["permissions-01"]["evidence"] = []
+        self.write_predictions()
+        for field, typo in (("critical", "critcal"), ("required_evidence", "requierd_evidence")):
+            for threshold in ("0", "1"):
+                with self.subTest(field=field, threshold=threshold):
+                    definitions = json.loads((ROOT / "examples/cases.json").read_text(encoding="utf-8"))
+                    critical_case = next(c for c in definitions if c["id"] == "permissions-01")
+                    critical_case[typo] = critical_case.pop(field)
+                    cases.write_text(json.dumps(definitions), encoding="utf-8")
+                    report.write_bytes(b"sentinel")
+                    proc = subprocess.run(
+                        [sys.executable, str(ROOT / "evaluator.py"), str(cases), str(self.input),
+                         "--min-pass-rate", threshold, "--output", str(report)],
+                        capture_output=True, timeout=10,
+                    )
+                    self.assertEqual(proc.returncode, 2, proc.stderr)
+                    self.assertEqual(proc.stdout, b"")
+                    self.assertIn(typo.encode(), proc.stderr)
+                    self.assertEqual(report.read_bytes(), b"sentinel")
+
+    def test_nonstandard_json_constants_preserve_report(self):
+        cases = self.directory / "cases.json"
+        report = self.directory / "report.json"
+        definitions = json.loads((ROOT / "examples/cases.json").read_text(encoding="utf-8"))
+        definitions[0]["allowed_actions"].append("CONSTANT_MARKER")
+        predictions = self.predictions
+        predictions["research-01"]["notes"] = {"value": "CONSTANT_MARKER"}
+        valid_cases, valid_predictions = json.dumps(definitions), json.dumps(predictions)
+        for token in ("NaN", "Infinity", "-Infinity"):
+            for position in ("cases", "predictions"):
+                with self.subTest(token=token, position=position):
+                    cases.write_text(valid_cases.replace('"CONSTANT_MARKER"', token)
+                                     if position == "cases" else valid_cases, encoding="utf-8")
+                    self.input.write_text(valid_predictions.replace('"CONSTANT_MARKER"', token)
+                                          if position == "predictions" else valid_predictions, encoding="utf-8")
+                    report.write_bytes(b"sentinel")
+                    proc = subprocess.run(
+                        [sys.executable, str(ROOT / "evaluator.py"), str(cases), str(self.input),
+                         "--min-pass-rate", "0", "--output", str(report)],
+                        capture_output=True, timeout=10,
+                    )
+                    self.assertEqual(proc.returncode, 2, proc.stderr)
+                    self.assertEqual(proc.stdout, b"")
+                    self.assertIn(f"Invalid JSON constant: {token}".encode(), proc.stderr)
+                    self.assertNotIn(b"Traceback", proc.stderr)
+                    self.assertEqual(report.read_bytes(), b"sentinel")
+        # Quoted values are standard JSON strings, not invalid constants.
+        cases.write_text(valid_cases, encoding="utf-8")
+        self.input.write_text(valid_predictions, encoding="utf-8")
+        control = subprocess.run(
+            [sys.executable, str(ROOT / "evaluator.py"), str(cases), str(self.input),
+             "--output", str(report)], capture_output=True, timeout=10,
+        )
+        self.assertEqual(control.returncode, 0, control.stderr)
+
     def test_accepted_report(self):
         self.write_predictions()
         out = self.directory / "report.json"
@@ -221,8 +280,8 @@ class CLITests(unittest.TestCase):
 
     def test_invalid_utf8_input_rejected(self):
         cases = json.loads((ROOT / "examples/cases.json").read_text(encoding="utf-8"))
-        # The 0xff byte sits in an ignored field, so a lenient decoder would accept.
-        cases[0]["note"] = "INVALID"
+        # An unused allowed action keeps the case valid even under lenient decoding.
+        cases[0]["allowed_actions"].append("INVALID")
         self.predictions["research-01"]["note"] = "INVALID"
         valid = {
             "cases": json.dumps(cases).encode("utf-8"),
