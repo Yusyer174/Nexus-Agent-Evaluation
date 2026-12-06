@@ -25,6 +25,12 @@ jobs:
           node-version: '24'
       - run: python docs/lab/build.py --check
       - run: python docs/lab/test_parity.py
+      - name: Test the local Lab in Chromium
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        run: |
+          python -m pip install playwright==1.65.2
+          python -m playwright install --with-deps chromium
+          python docs/lab/test_browser.py --browser chromium
       - name: Stage the static page
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         run: install -D docs/lab/index.html _site/index.html

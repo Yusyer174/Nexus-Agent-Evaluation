@@ -18,6 +18,10 @@ to try five synthetic scenarios, edit the JSON and export a report. Evaluation
 runs in your browser. See the [lab documentation](https://github.com/Yusyer174/Nexus-Agent-Evaluation/blob/main/docs/lab/README.md) for local
 build instructions and Python parity checks. For additional offline synthetic scenarios and scope counterexamples, see the [declaration lab](https://github.com/Yusyer174/Nexus-Agent-Evaluation/blob/main/docs/DECLARATION_LAB.md).
 
+## Volunteer usability exercise
+
+Have 12–15 minutes? Try the [optional browser exercise](https://github.com/Yusyer174/Nexus-Agent-Evaluation/issues/8#issuecomment-7456909513) with synthetic examples. No installation, account, payment or code contribution is needed to try it. If you choose to share feedback, report what was confusing, what failed, and whether the report would help your work. Critical feedback is welcome. Please do not share personal or confidential data. No independent participant results are claimed yet.
+
 ## Community reproduction experiment
 
 Try [experiment #41](https://github.com/Yusyer174/Nexus-Agent-Evaluation/issues/41) from a full Git clone (Python 3.10+ and Git):
@@ -131,6 +135,13 @@ The most valuable feedback is **independent and reproducible**, including negati
 - [Public roadmap](https://github.com/Yusyer174/Nexus-Agent-Evaluation/blob/main/docs/ROADMAP.md) · [Duplicate-key test issue](https://github.com/Yusyer174/Nexus-Agent-Evaluation/issues/9) and its [contributor PR](https://github.com/Yusyer174/Nexus-Agent-Evaluation/pull/16)
 - Recent external regression contributions: [#26 — exact CLI pass-rate boundaries](https://github.com/Yusyer174/Nexus-Agent-Evaluation/pull/26), [#27 — invalid UTF-8 inputs](https://github.com/Yusyer174/Nexus-Agent-Evaluation/pull/27) (Aadithya-kl), and [#28 — optional case fields and required prediction lists](https://github.com/Yusyer174/Nexus-Agent-Evaluation/pull/28) (jwalith4418-Mj). All three were merged after successful PR workflows. The combined [44-test suite](https://github.com/Yusyer174/Nexus-Agent-Evaluation/actions/runs/45783225937) and all six workflows passed on main at `0f4933d`.
 - [Contributor guide](https://github.com/Yusyer174/Nexus-Agent-Evaluation/blob/main/CONTRIBUTING.md) · [Bug reports and other issues](https://github.com/Yusyer174/Nexus-Agent-Evaluation/issues)
+
+Start with one bounded task: [Python packaging checks (#30)](https://github.com/Yusyer174/Nexus-Agent-Evaluation/issues/30) or [offline documentation checks (#31)](https://github.com/Yusyer174/Nexus-Agent-Evaluation/issues/31), after checking their current status. [Browser CI (#29)](https://github.com/Yusyer174/Nexus-Agent-Evaluation/issues/29) is completed via [#48](https://github.com/Yusyer174/Nexus-Agent-Evaluation/pull/48).
+Security and virtualization specialists can [independently critique evidence requirements (#37)](https://github.com/Yusyer174/Nexus-Agent-Evaluation/issues/37).
+Check comments and open PRs before starting. The [architecture map](https://github.com/Yusyer174/Nexus-Agent-Evaluation/blob/main/docs/ARCHITECTURE.md)
+and [team protocol](https://github.com/Yusyer174/Nexus-Agent-Evaluation/blob/main/docs/DEVELOPMENT_TEAM.md)
+explain component boundaries, task ownership and independent review. These are
+voluntary opportunities, not claims that new contributors have joined.
 
 Please use only synthetic or non-sensitive examples and never publish credentials or private agent data. Stars, forks and issue replies are not evidence of genuine usage without supporting details.
 
