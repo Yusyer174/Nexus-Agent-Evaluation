@@ -3,6 +3,8 @@ from contextlib import redirect_stdout
 import io
 from pathlib import Path
 import stat
+import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -64,6 +66,32 @@ class ReproducibleBuildTests(unittest.TestCase):
                 pass
         with redirect_stdout(io.StringIO()):
             self.assertFalse(compare(*folders))
+
+    def test_compare_cli_reports_truncated_archives_as_input_errors(self):
+        tool = Path(__file__).resolve().parents[1] / 'tools/build_reproducible.py'
+        folders = [self.root / name for name in ('first', 'second')]
+        for folder in folders:
+            folder.mkdir()
+            with zipfile.ZipFile(folder / 'pkg.whl', 'w') as archive:
+                archive.writestr('pkg.py', 'value = 1')
+            with tarfile.open(folder / 'pkg.tar.gz', 'w:gz'):
+                pass
+        for filename in ('pkg.whl', 'pkg.tar.gz'):
+            with self.subTest(filename=filename):
+                artifact = folders[1] / filename
+                original = artifact.read_bytes()
+                artifact.write_bytes(original[:8])
+                try:
+                    result = subprocess.run(
+                        [sys.executable, str(tool), 'compare', *map(str, folders)],
+                        capture_output=True, text=True, timeout=10,
+                    )
+                finally:
+                    artifact.write_bytes(original)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertEqual(result.stdout, '')
+                self.assertIn('Build verification error:', result.stderr)
+                self.assertNotIn('Traceback', result.stderr)
 
     def test_rejects_archive_paths_that_escape_the_source(self):
         raw = self.root / 'unsafe.tar.gz'
