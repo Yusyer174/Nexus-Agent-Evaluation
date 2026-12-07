@@ -60,6 +60,8 @@ Use actual artifact filenames if the reviewed version changes. The checker verif
 
 Windows Application Control can block a newly generated console launcher with WinError 4551. Record that failure and rely on the hosted three-platform checks for that launcher; do not disable protections, suppress the failing checker or treat module execution as proof that the launcher passed. Twine's strict check validates metadata/description rendering, not documentation link targets or namespace ownership.
 
+`compare` exits 0 for identical archives, 1 for a mismatch, and 2 for an input error such as a truncated archive. When an archive cannot be read, stderr carries a build verification error and stdout has no comparison report.
+
 The [read-only reproducibility workflow](../.github/workflows/reproducible-package.yml) builds twice in separate virtual environments, compares them and validates the first set. It has no publication job, token configuration, tag creation or release creation. Existing general packaging checks remain in place.
 
 CI resolves exactly one regular wheel and one regular sdist from the generated directory and rejects missing, additional or symlinked artifacts. It does not assume a filename containing `0.3.0rc1`, infer versions, or implement the project/artifact version-consistency task in issue #30. The versioned commands above are examples for this first candidate.
