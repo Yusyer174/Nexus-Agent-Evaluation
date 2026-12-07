@@ -1,6 +1,6 @@
 # Distribution preparation and publication approval
 
-NEXUS Agent Evaluation remains an unpublished **0.3.0rc1** candidate. This procedure prepares and validates wheel and source archives without uploading them. The evaluator still supports Python 3.10+, uses the MIT license and has no runtime dependencies. A release, tag, TestPyPI upload or PyPI upload needs a separate owner decision.
+NEXUS Agent Evaluation uses **0.3.0rc2** as the next unpublished review candidate after the intentional input-contract tightening. This procedure prepares and validates wheel and source archives without uploading them. The evaluator still supports Python 3.10+, uses the MIT license and has no runtime dependencies. No GitHub tag or Release has been created. TestPyPI availability of `0.3.0rc2` has not been established; verify it in the owner's TestPyPI account before any separately authorized upload. The existing `.github/workflows/publish-testpypi.yml` workflow is pinned to the earlier `0.3.0rc1` candidate and exact artifact hashes; do not reuse it for `0.3.0rc2`. A release, tag, TestPyPI upload or PyPI upload needs a separate owner decision.
 
 ## Documentation and package metadata
 
@@ -53,7 +53,7 @@ Use only the canonical artifacts from the first build after the comparison succe
 python -m pip install twine==7.0.0
 python -m twine check --strict dist/repro-a/*.whl dist/repro-a/*.tar.gz
 python -m unittest discover -s tests -v
-python tests/check_distribution.py --sdist dist/repro-a/nexus_agent_evaluation-0.3.0rc1.tar.gz --wheel dist/repro-a/nexus_agent_evaluation-0.3.0rc1-py3-none-any.whl
+python tests/check_distribution.py --sdist dist/repro-a/nexus_agent_evaluation-0.3.0rc2.tar.gz --wheel dist/repro-a/nexus_agent_evaluation-0.3.0rc2-py3-none-any.whl
 ```
 
 Use actual artifact filenames if the reviewed version changes. The checker verifies metadata, license, fixtures, extracted-source tests, the synthetic consumer demonstration and both fresh installations outside the source tree. Accepted/rejected reports must agree with stdout and critical rejection must remain effective at threshold zero. Invalid invocations retain exit status 2.
@@ -62,7 +62,7 @@ Windows Application Control can block a newly generated console launcher with Wi
 
 The [read-only reproducibility workflow](../.github/workflows/reproducible-package.yml) builds twice in separate virtual environments, compares them and validates the first set. It has no publication job, token configuration, tag creation or release creation. Existing general packaging checks remain in place.
 
-CI resolves exactly one regular wheel and one regular sdist from the generated directory and rejects missing, additional or symlinked artifacts. It does not assume a filename containing `0.3.0rc1`, infer versions, or implement the project/artifact version-consistency task in issue #30. The versioned commands above are examples for this first candidate.
+CI resolves exactly one regular wheel and one regular sdist from the generated directory and rejects missing, additional or symlinked artifacts. It does not infer a version from a filename or implement the project/artifact version-consistency task in issue #30. The versioned commands above document the current `0.3.0rc2` candidate.
 
 ## Retain and identify validated build artifacts
 
@@ -93,7 +93,7 @@ No long-lived PyPI token is required for [Trusted Publishing](https://docs.pypi.
 ## Owner checklist for the first candidate publication
 
 1. Sign in to the intended PyPI and TestPyPI accounts and verify control of `nexus-agent-evaluation` separately on both services. Check their project pages and the normalized name; if an existing project is controlled by someone else, resolve ownership or choose a reviewed name before building. An absent public project does not reserve it. Enable account 2FA and a recovery method.
-2. Approve the exact source commit and `0.3.0rc1` metadata, review the tool-integrity limitation above, and confirm the evaluator/license/runtime requirements remain unchanged. The release notes are the reviewed [changelog](../CHANGELOG.md): deterministic declared decisions/action membership/evidence IDs, critical rejection and invalid-input exits, synthetic declaration lab, Unicode CLI support and packaging work. Do not describe the synthetic tests as model accuracy, production security, independent adoption or evidence authentication.
+2. Approve the exact source commit and `0.3.0rc2` metadata, review the tool-integrity limitation above, and confirm the evaluator/license/runtime requirements remain unchanged. The release notes are the reviewed [changelog](../CHANGELOG.md): deterministic declared decisions/action membership/evidence IDs, critical rejection and invalid-input exits, synthetic declaration lab, Unicode CLI support and packaging work. Do not describe the synthetic tests as model accuracy, production security, independent adoption or evidence authentication.
 3. After separate authorization, create and protect `testpypi` and `pypi` environments, choose real eligible reviewers and allowed refs, and configure each service's publisher with the exact repository owner, repository, workflow filename and environment. Review any future workflow change before enabling job-scoped OIDC permissions; none are enabled here.
 4. Build twice from that approved commit, compare complete archives and payloads, and validate the first set with Twine, installations and the supported runtime matrix. Retain its wheel, sdist and `build-details.json` with the producing run ID, commit, epoch, environment/tool versions and SHA-256 manifest. Store a durable copy before CI artifact retention expires; a log of hashes alone is not a retained package. No rebuild is permitted between approval and upload.
 5. Authorize **TestPyPI first** as a separate publication action. Upload only the retained approved set; verify the served files match its hashes, installation and description links. TestPyPI and PyPI are separate services and a successful test upload does not grant permission to upload to PyPI.
@@ -105,7 +105,7 @@ Use a fresh Python 3.10+ environment outside the checkout. On POSIX the followin
 
 ```sh
 python -m venv .nexus-consumer
-.nexus-consumer/bin/python -m pip download --index-url https://test.pypi.org/simple/ --no-deps --only-binary=:all: --dest downloaded "nexus-agent-evaluation==0.3.0rc1"
+.nexus-consumer/bin/python -m pip download --index-url https://test.pypi.org/simple/ --no-deps --only-binary=:all: --dest downloaded "nexus-agent-evaluation==0.3.0rc2"
 .nexus-consumer/bin/python -m pip hash downloaded/*.whl
 .nexus-consumer/bin/python -m pip install --no-index --no-deps downloaded/*.whl
 .nexus-consumer/bin/python -I -m evaluator --help
