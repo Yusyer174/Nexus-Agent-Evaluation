@@ -1,6 +1,6 @@
 # Declaration lab and release candidate
 
-This is a review candidate for **0.3.0rc1**, not a published release. It is an educational, declaration-only evaluator; no agent execution, evidence authentication or runtime enforcement is provided.
+This is a review candidate for **0.3.0rc2**, not a published release. It is an educational, declaration-only evaluator; no agent execution, evidence authentication or runtime enforcement is provided.
 
 ## Reproduce
 
