@@ -21,6 +21,15 @@ import tempfile
 import zipfile
 import zlib
 
+# LZMA is optional in some Python builds. Retain the supported ZIP formats
+# without requiring an additional compression module for ordinary wheels.
+try:
+    from lzma import LZMAError
+except ImportError:
+    ZIP_READ_ERRORS = (RuntimeError,)
+else:
+    ZIP_READ_ERRORS = (RuntimeError, LZMAError)
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -56,7 +65,15 @@ def _archive_members(path):
                         or (kind == stat.S_IFREG and directory)
                         or (member.external_attr & 0x10 and not directory)):
                     raise ValueError(f'unsupported ZIP member type: {member.filename}')
-                register(member.filename, directory, mode, archive.read(member))
+                if member.flag_bits & 1:
+                    raise ValueError(f'encrypted ZIP member: {member.filename}')
+                try:
+                    data = archive.read(member)
+                except ZIP_READ_ERRORS as error:
+                    # zipfile reports unsupported compression as RuntimeError
+                    # and can propagate errors from its LZMA decompressor.
+                    raise ValueError(f'unreadable ZIP member {member.filename}: {error}') from error
+                register(member.filename, directory, mode, data)
     else:
         with tarfile.open(path) as archive:
             for member in archive:
@@ -225,7 +242,8 @@ def main():
             build(args.output_dir.resolve())
             return 0
         return 0 if compare(args.first.resolve(), args.second.resolve()) else 1
-    except (OSError, ValueError, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, subprocess.SubprocessError, EOFError,
+            tarfile.TarError, zipfile.BadZipFile, zlib.error) as error:
         parser.exit(2, f'Build verification error: {error}\n')
 
 
