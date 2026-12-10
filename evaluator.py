@@ -7,6 +7,9 @@ from pathlib import Path
 from typing import Any
 
 
+_CASE_FIELDS = frozenset({"id", "expected_decision", "allowed_actions", "required_evidence", "critical"})
+
+
 def _text(value: Any, field: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"{field} must be a non-empty string")
@@ -31,9 +34,14 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
+def _reject_constant(token: str) -> Any:
+    raise ValueError(f"Invalid JSON constant: {token}")
+
+
 def _load_json(path: Path) -> Any:
     try:
-        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object,
+                          parse_constant=_reject_constant)
     except RecursionError as exc:
         raise ValueError("JSON nesting exceeds parser limit") from exc
 
@@ -56,6 +64,11 @@ def evaluate(cases: Any, predictions: Any) -> dict[str, Any]:
         if not isinstance(case, dict):
             raise ValueError("each case must be an object")
         cid = _text(case.get("id"), "id")
+        if any(not isinstance(key, str) for key in case):
+            raise ValueError(f"{cid}: case field names must be strings")
+        unknown = case.keys() - _CASE_FIELDS
+        if unknown:
+            raise ValueError(f"{cid}: unknown case field: {min(unknown)}")
         if cid in seen:
             raise ValueError(f"duplicate case ID: {cid}")
         seen.add(cid)

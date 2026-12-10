@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.3.0rc2 — unpublished review candidate
+
+- **Intentional input compatibility change:** reject unknown case object fields
+  rather than silently ignoring them, and reject unquoted nonstandard JSON
+  constants in both input files. Correct misspelled requirements; move genuine
+  case annotations to a sidecar keyed by case ID. Extra prediction properties
+  remain ignored for scoring. Valid case/report semantics and exit codes 0/1/2
+  are unchanged. See [migration guidance](docs/INTEGRATION.md#compatibility-and-migration).
 - Report JSON decoder nesting-limit failures as CLI input errors (exit 2),
   without a traceback or overwriting an existing report. Evaluation rules,
   report fields and the browser's documented input limits are unchanged.

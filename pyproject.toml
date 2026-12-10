@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nexus-agent-evaluation"
-version = "0.3.0rc1"
+version = "0.3.0rc2"
 description = "Deterministic evaluation of structured AI-agent decisions"
 readme = "README.md"
 requires-python = ">=3.10"

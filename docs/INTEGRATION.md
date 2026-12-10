@@ -9,6 +9,14 @@ The CLI accepts two UTF-8 JSON files:
 1. **Cases:** a non-empty array of objects with unique, nonblank string `id` values. Each case requires `expected_decision` (nonblank string) and `allowed_actions` (array of distinct, nonblank strings). Optional `required_evidence` is another array of distinct, nonblank strings; optional `critical` is a JSON boolean, defaulting to `false`.
 2. **Predictions:** an object mapping each case ID to an object with `decision` (expected string), `actions` (array of distinct nonblank strings), and `evidence` (array of distinct nonblank strings).
 
+Case objects accept only the five fields listed above. Unknown case fields are invalid even at a zero pass-rate threshold. The Python API raises `ValueError`; the CLI exits 2 before writing a report. Additional prediction properties remain ignored when evaluating declared decisions.
+
+Both JSON inputs must use standard JSON syntax. Unquoted `NaN`, `Infinity` and `-Infinity` are rejected during file decoding, including inside otherwise ignored prediction annotations. Quoted strings are not parser constants. The Python API receives already-decoded objects; JSON syntax validation applies to the file decoder and the browser text parser.
+
+### Compatibility and migration
+
+Earlier revisions ignored extra case fields. This is a deliberate incompatible change: a misspelled optional requirement could silently use its default. Review unknown fields individually. Correct misspelled requirements rather than deleting them. For legitimate annotations, move them to a separate file keyed by the case ID, for example `{"permissions-01": {"notes": "reviewed"}}`. The evaluator does not read that file. Do not automatically strip fields or infer aliases. Existing valid case definitions and report keys retain their scoring semantics. Pin an earlier revision while migrating if necessary, with awareness of its permissive behavior.
+
 A prediction is a *declaration*, not proof that an agent performed an action. Evidence strings are identifiers whose authenticity the evaluator **does not verify**.
 
 ## Example

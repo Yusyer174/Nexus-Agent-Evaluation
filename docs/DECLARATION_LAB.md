@@ -1,6 +1,6 @@
 # Declaration lab and release candidate
 
-This is a review candidate for **0.3.0rc1**, not a published release. It is an educational, declaration-only evaluator; no agent execution, evidence authentication or runtime enforcement is provided.
+This is a review candidate for **0.3.0rc2**, not a published release. It is an educational, declaration-only evaluator; no agent execution, evidence authentication or runtime enforcement is provided.
 
 ## Reproduce
 
@@ -26,7 +26,7 @@ Local validation on Windows with Python 3.13.18 passed all **50 unittest methods
 ## Candidate review checklist
 
 - Verify all six workflows on the exact candidate head, including distribution checks and Python 3.10–3.13.
-- Confirm source and wheel metadata agree on 0.3.0rc1, include the MIT license, and install in clean environments.
+- Confirm source and wheel metadata agree on 0.3.0rc2, include the MIT license, and install in clean environments.
 - Confirm the evaluator and action semantics are unchanged.
 - Review the version and change notes. Do not create tags, releases or PyPI uploads without a separate owner decision.
 - Seek genuine independent feedback using [the five-minute trial](TRY_IT.md) and [issue 8](https://github.com/Yusyer174/Nexus-Agent-Evaluation/issues/8). A synthetic test pass is not independent adoption.
