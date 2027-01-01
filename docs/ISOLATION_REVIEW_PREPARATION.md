@@ -87,6 +87,12 @@ The existing regression counterexample can also be run with
 `python -m unittest discover -s tests -p test_declaration_lab.py -v`.
 It tests declaration behavior, not the reviewer's classification or real isolation.
 
+## Related observation-scope review note
+
+See [Review note: an observation must match the claim](ISOLATION_OBSERVATION_SCOPE.md)
+for fictional healthy-but-irrelevant observation cases. It is not real isolation
+evidence or a change to the evaluator.
+
 ## External review request
 
 An independent specialist can select a control, challenge its evidence requirements,
